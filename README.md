@@ -2,7 +2,7 @@
 
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://www.python.org/)
 [![PyTorch](https://img.shields.io/badge/PyTorch-2.0%2B-ee4c2c.svg)](https://pytorch.org/)
-[![HuggingFace Transformers](https://img.shields.io/badge/HuggingFace-Transformers-yellow.svg)](https://huggingface.co/transformers/)
+[![HuggingFace Model](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-Model%20Hub-yellow)](https://huggingface.co/manojpaul9986/blip-ecommerce-vqa-lora)
 [![PEFT LoRA](https://img.shields.io/badge/PEFT-LoRA-green.svg)](https://github.com/huggingface/peft)
 [![Gradio](https://img.shields.io/badge/Demo-Gradio-orange.svg)](https://gradio.app/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-purple.svg)](LICENSE)
@@ -157,7 +157,10 @@ python -m src.inference_demo \
 
 ## 📦 Using with Hugging Face Hub
 
-You can load the fine-tuned checkpoint directly from Hugging Face:
+The fine-tuned Dual Vision+Text LoRA adapter is publicly available on Hugging Face:
+👉 **[manojpaul9986/blip-ecommerce-vqa-lora](https://huggingface.co/manojpaul9986/blip-ecommerce-vqa-lora)**
+
+You can load and run it directly with:
 
 ```python
 from transformers import BlipForQuestionAnswering, BlipProcessor
@@ -166,7 +169,7 @@ from PIL import Image
 
 # 1. Load Base BLIP + Trained LoRA Adapter
 base_model = BlipForQuestionAnswering.from_pretrained("Salesforce/blip-vqa-base")
-model = PeftModel.from_pretrained(base_model, "your-username/blip-ecommerce-vqa-lora")
+model = PeftModel.from_pretrained(base_model, "manojpaul9986/blip-ecommerce-vqa-lora")
 processor = BlipProcessor.from_pretrained("Salesforce/blip-vqa-base")
 model.eval()
 
