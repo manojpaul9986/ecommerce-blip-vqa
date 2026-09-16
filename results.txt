@@ -1,12 +1,23 @@
-==========================================================================================
-           📊 DUAL METRIC ABLATION STUDY COMPARISON TABLE           
-==========================================================================================
-   Attribute  Samples Exp 1 EM% Exp 2 EM% EM Gain (Δ) Exp 1 Semantic% Exp 2 Semantic% Semantic Gain (Δ)
-       BRAND      643     75.6%     77.6%       +2.0%           83.3%           85.3%             +2.0%
-       COLOR      554     52.3%     62.5%      +10.1%           75.6%           82.6%             +7.0%
-    MATERIAL      267     44.6%     60.3%      +15.7%           71.4%           80.7%             +9.3%
-PRODUCT_TYPE      797     71.6%     72.0%       +0.4%           81.8%           82.3%             +0.5%
-------------------------------------------------------------------------------------------
-OVERALL EXACT MATCH       -> Exp 1: 64.84% | Exp 2: 69.88% | Gain: +5.04%
-OVERALL SEMANTIC ACCURACY -> Exp 1: 79.47% | Exp 2: 83.04% | Gain: +3.56%
-==========================================================================================
+========================================================================================================================
+                          🏆 E-COMMERCE BLIP VQA: FOUNDATION BASELINE VS. FINE-TUNED MODELS
+========================================================================================================================
+    Attribute   Samples |  Base BLIP  |  Exp 1 (Text LoRA)  |  Exp 2 (Dual LoRA)  |   Net EM Gain    | Net Semantic Gain
+                        |  EM% / Sem% |     EM% / Sem%      |     EM% / Sem%      | (Exp 2 vs Base)  |  (Exp 2 vs Base) 
+------------------------------------------------------------------------------------------------------------------------
+        BRAND     643   |  0.0% / 29.2% |   75.6% / 83.3%   |    77.6% / 85.3%    |     +77.6%       |      +56.1%
+        COLOR     554   |  7.9% / 43.8% |   52.3% / 75.6%   |    62.5% / 82.6%    |     +54.6%       |      +38.8%
+     MATERIAL     267   | 25.8% / 62.5% |   44.6% / 71.4%   |    60.3% / 80.7%    |     +34.5%       |      +18.2%
+ PRODUCT_TYPE     797   |  5.3% / 52.8% |   71.6% / 81.8%   |    72.0% / 82.3%    |     +66.7%       |      +29.5%
+------------------------------------------------------------------------------------------------------------------------
+OVERALL EXACT MATCH     :    6.86%     |       64.84%        |       69.88%        |     +63.02% (10.2x boost)
+OVERALL SEMANTIC SCORE  :   45.02%     |       79.47%        |       83.04%        |     +38.02% (1.8x boost)
+========================================================================================================================
+
+SUMMARY OF MODELS:
+1. Base BLIP: Raw pretrained Salesforce/blip-vqa-base without fine-tuning (zero-shot catalog testing).
+2. Exp 1    : Fine-tuned with Text-Only LoRA adapter on 8,000 Amazon Berkeley Objects (ABO) products.
+3. Exp 2    : Fine-tuned with Dual (Vision Backbone + Text Encoder/Decoder) LoRA adapter on ABO products.
+
+EVALUATION METRICS (Test Set: 2,261 Held-Out Samples, SEED=42):
+- Exact Match (EM %)              : Strict character-level normalized string equality.
+- Semantic Cosine Similarity (Sem%): Cosine similarity using Sentence-BERT (all-MiniLM-L6-v2) to reward synonyms.

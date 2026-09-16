@@ -2,7 +2,7 @@
 
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://www.python.org/)
 [![PyTorch](https://img.shields.io/badge/PyTorch-2.0%2B-ee4c2c.svg)](https://pytorch.org/)
-[![HuggingFace Model](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-Model%20Hub-yellow)](https://huggingface.co/manojpaul9986/blip-ecommerce-vqa-lora)
+[![HuggingFace Model](<https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-Model%20Hub-yellow>)](https://huggingface.co/manojpaul9986/blip-ecommerce-vqa-lora)
 [![PEFT LoRA](https://img.shields.io/badge/PEFT-LoRA-green.svg)](https://github.com/huggingface/peft)
 [![Gradio](https://img.shields.io/badge/Demo-Gradio-orange.svg)](https://gradio.app/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-purple.svg)](LICENSE)
@@ -23,25 +23,30 @@ The system automates e-commerce catalog curation by extracting structured attrib
 
 ---
 
-## 📊 Dual-Metric Ablation Study Results
+## 📊 Dual-Metric Benchmark & Ablation Study Results
 
 Evaluated on a held-out test split of **2,261 multimodal question-answer pairs** across unseen Amazon products (stratified 80/10/10 by `product_id` to prevent data leakage):
 
-| Attribute | Test Samples | Exp 1: Text LoRA (EM %) | Exp 2: Dual LoRA (EM %) | Exact Match Gain ($\Delta$) | Exp 1 (Semantic %) | Exp 2 (Semantic %) | Semantic Gain ($\Delta$) |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **`BRAND`** | 643 | 75.6% | **77.6%** | `+2.0%` | 83.3% | **85.3%** | `+2.0%` |
-| **`COLOR`** | 554 | 52.3% | **62.5%** | **`+10.1%`** | 75.6% | **82.6%** | **`+7.0%`** |
-| **`MATERIAL`** | 267 | 44.6% | **60.3%** | **`+15.7%`** | 71.4% | **80.7%** | **`+9.3%`** |
-| **`PRODUCT_TYPE`** | 797 | 71.6% | **72.0%** | `+0.4%` | 81.8% | **82.3%** | `+0.5%` |
-| **OVERALL** | **2,261** | **64.84%** | **69.88%** | **`+5.04%`** | **79.47%** | **83.04%** | **`+3.56%`** |
+| Attribute                  |  Test Samples  | Base BLIP (Pretrained) | Exp 1: Text LoRA | Exp 2: Dual LoRA (Best) | Real Net Gain ($\Delta$ vs Base) | Base Semantic % | Exp 2 Semantic % | Semantic Gain ($\Delta$) |                  |                  |                      |
+| :------------------------- | :-------------: | :--------------------: | :--------------: | :---------------------: | :--------------------------------------------------------------------------------------------------: | :--------------: | :--------------: | :-------------------: |
+| **`BRAND`**        |       643       |          0.0%          |      75.6%      |     **77.6%**     |                                         **`+77.6%`**                                         |      29.2%      | **85.3%** | **`+56.1%`** |
+| **`COLOR`**        |       554       |          7.9%          |      52.3%      |     **62.5%**     |                                         **`+54.6%`**                                         |      43.8%      | **82.6%** | **`+38.8%`** |
+| **`MATERIAL`**     |       267       |         25.8%         |      44.6%      |     **60.3%**     |                                         **`+34.5%`**                                         |      62.5%      | **80.7%** | **`+18.2%`** |
+| **`PRODUCT_TYPE`** |       797       |          5.3%          |      71.6%      |     **72.0%**     |                                         **`+66.7%`**                                         |      52.8%      | **82.3%** | **`+29.5%`** |
+| **OVERALL**          | **2,261** |    **6.86%**    | **64.84%** |    **69.88%**    |                                    **`+63.02% (10.2×)`**                                    | **45.02%** | **83.04%** | **`+38.02%`** |
 
-> **Key Finding:** Adapting the Vision Transformer (ViT) patch attention layers (`qkv`, `projection`) provides a massive **+15.7% boost in Material recognition** and **+10.1% in Color recognition**, confirming that surface textures, finishes, and specular highlights require visual backbone domain adaptation.
+> **Key Findings:**
+>
+> 1. **Foundation Model Domain Gap:** The off-the-shelf foundation model (`Salesforce/blip-vqa-base`) achieves only **6.86% Exact Match** and completely fails on commercial brand names (**0.0%**), proving that generic vision-language models lack domain-specific e-commerce catalog grounding.
+> 2. **Fine-Tuning Impact:** Parameter-efficient LoRA unlocks a **+63.02% absolute gain** (over **10× improvement** in Exact Match) and elevates semantic understanding to **83.04%**.
+> 3. **Dual Vision+Text Adaptation:** Adapting the Vision Transformer (ViT) backbone in addition to the text decoder yields an extra **+15.7% boost in Material** and **+10.1% in Color**, confirming that fine-grained textures and specular finishes benefit from visual domain adaptation.
 
 ---
 
 ## 🖥️ Interactive Demo Preview
 
 The project includes an interactive **Gradio Visual Intelligence Studio**:
+
 1. **1-Click Catalog Auto-Tagger:** Automatically queries 4 canonical attribute prompts and formats the output into a structured database-ready table and JSON.
 2. **Custom VQA & Top-3 Confidence:** Allows users to ask arbitrary open-ended visual questions and inspect top-3 beam predictions with calibrated confidence scores.
 
@@ -71,6 +76,7 @@ The project includes an interactive **Gradio Visual Intelligence Studio**:
 ```
 
 ### LoRA Hyperparameters:
+
 - **Base Model:** `Salesforce/blip-vqa-base` (~385M parameters)
 - **Rank ($r$):** `16`
 - **Alpha ($\alpha$):** `32` ($\frac{\alpha}{r} = 2.0$)
@@ -103,12 +109,14 @@ The project includes an interactive **Gradio Visual Intelligence Studio**:
 ## 🛠️ Installation & Setup
 
 ### 1. Clone Repository
+
 ```bash
 git clone https://github.com/manojpaul9986/ecommerce-blip-vqa.git
 cd ecommerce-blip-vqa
 ```
 
 ### 2. Install Dependencies
+
 ```bash
 pip install -r requirements.txt
 ```
@@ -118,6 +126,7 @@ pip install -r requirements.txt
 ## ⚡ Quickstart & Usage
 
 ### 1. Generate Dataset from ABO Metadata
+
 ```bash
 python -m src.generate_qa_dataset \
     --metadata_dir ./abo_data/listings \
@@ -127,6 +136,7 @@ python -m src.generate_qa_dataset \
 ```
 
 ### 2. Train LoRA Adapter
+
 ```bash
 python -m src.train \
     --train_file ./data/train.jsonl \
@@ -139,6 +149,7 @@ python -m src.train \
 ```
 
 ### 3. Run Benchmark Evaluation
+
 ```bash
 python -m src.evaluate \
     --test_file ./data/test.jsonl \
@@ -148,6 +159,7 @@ python -m src.evaluate \
 ```
 
 ### 4. Launch Interactive Gradio Studio
+
 ```bash
 python -m src.inference_demo \
     --lora_path ./checkpoints/best_lora_vision_text
